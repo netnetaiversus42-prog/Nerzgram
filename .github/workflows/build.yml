@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,7 +27,18 @@ jobs:
         if: hashFiles('pom.xml') != ''
         run: mvn --batch-mode --update-snapshots package
 
-      - name: Build with Gradle
-        if: hashFiles('build.gradle') != '' || hashFiles('build.gradle.kts') != ''
+      - name: Set up Gradle
+        if: (hashFiles('build.gradle') != '' || hashFiles('build.gradle.kts') != '') && hashFiles('gradlew') != ''
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        if: (hashFiles('build.gradle') != '' || hashFiles('build.gradle.kts') != '') && hashFiles('gradlew') != ''
         run: ./gradlew build
+
+      - name: Report missing build configuration
+        if: hashFiles('pom.xml') == '' && hashFiles('build.gradle') == '' && hashFiles('build.gradle.kts') == ''
+        run: echo "::warning::Build skipped: no Maven or Gradle project configuration was found."
+
+      - name: Report missing Gradle wrapper
+        if: (hashFiles('build.gradle') != '' || hashFiles('build.gradle.kts') != '') && hashFiles('gradlew') == ''
+        run: echo "::error::Gradle build file found, but the Gradle wrapper (gradlew) is missing."
