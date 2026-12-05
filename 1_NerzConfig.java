@@ -35,6 +35,5 @@ public class NerzConfig {
         hideTyping = prefs.getBoolean("hideTyping", true);
         bulldozerEnabled = prefs.getBoolean("bulldozerEnabled", true);
         profileBlurAvatar = prefs.getBoolean("profileBlurAvatar", true);
-        profileCustomBadge = prefs.getBoolean("profileCustomBadge", true);
-    }
-}
+        profileCustomBadge = 
+ 
